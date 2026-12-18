@@ -1,5 +1,6 @@
 'use client'
 import React, {useEffect, useState} from 'react'
+import {readServerError} from "@/utils/readServerError";
 import {normalizeDate} from "@/utils/normalizeDate";
 // import Image from "next/image";
 
@@ -27,12 +28,39 @@ export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([])
   const [error, setError] = useState<string | null>(null)
   const [formFieldValues, setFormFieldValues] = useState<FormFieldValues>(EMPTY_FORM)
+  const [userVoiceInput, setUserVoiceInput] = useState<string>("")
 
   useEffect(() => {
     fetch("http://localhost:8000/entries")
         .then(response => response.json())
         .then(data => setEntries(data))
   }, []);
+
+  const onVoiceSubmit = () => {
+      setError(null)
+      fetch("http://localhost:8000/ai_entries", {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json",
+          },
+          body: JSON.stringify({text: userVoiceInput}),
+      })
+          .then(async (res) => {
+              if(res.ok) {
+                  return res.json()
+              }
+              const body = await res.json()
+              throw Error(readServerError(body.detail))
+          })
+          .then((data: Entry[]) => {
+              setEntries(prev => [...data, ...prev])
+              setUserVoiceInput("")
+          })
+          .catch((err: Error) => {
+              setError(err.message)
+              console.error(err)
+          })
+  }
 
   const onSubmit = () => {
     setError(null)
@@ -48,7 +76,7 @@ export default function Home() {
             return res.json()
           }
           const body = await res.json()
-          throw Error(body.detail[0].msg)
+          throw Error(readServerError(body.detail))
         })
         .then((data: Entry) => {
           setEntries(prev => [data, ...prev])
@@ -64,6 +92,18 @@ export default function Home() {
       <>
         <h1>VOICE TRACKER</h1>
         {error && <div style={{color: "red"}}>{error}</div>}
+        <form onSubmit={e => {
+            e.preventDefault()
+            onVoiceSubmit()
+        }}>
+          <input
+              type="text"
+              name="voiceInput"
+              value={userVoiceInput}
+              onChange={e => setUserVoiceInput(e.target.value)}
+          />
+          <button type="submit">Submit</button>
+        </form>
         <form onSubmit={e => {
           e.preventDefault();
           onSubmit()
