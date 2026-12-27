@@ -15,10 +15,10 @@ export const isValidDay = (day: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(day) && toDay(parseDay(day)) === day
 
 export const formatDay = (day: string) =>
-  parseDay(day).toLocaleDateString("ru-RU", {day: "numeric", month: "long", year: "numeric"})
+  parseDay(day).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})
 
 export const formatWeekday = (day: string) =>
-  parseDay(day).toLocaleDateString("ru-RU", {weekday: "short", day: "numeric"})
+  parseDay(day).toLocaleDateString("en-GB", {weekday: "short", day: "numeric"})
 
 export const groupByDay = (entries: Entry[]) => {
   const days = new Map<string, Entry[]>()

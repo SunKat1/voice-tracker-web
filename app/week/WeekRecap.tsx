@@ -30,10 +30,10 @@ export const WeekRecap = () => {
     return <ErrorMessage text={error}/>
   }
   if (!week) {
-    return <p className="text-neutral-400">Загрузка...</p>
+    return <p className="text-neutral-400">Loading...</p>
   }
   if (week.minutes.length === 0 && week.reps.length === 0) {
-    return <p className="text-neutral-400">За эту неделю записей нет</p>
+    return <p className="text-neutral-400">No entries this week</p>
   }
 
   return (
@@ -41,18 +41,18 @@ export const WeekRecap = () => {
       {week.minutes.length > 0 && (
         <>
           <section className={CARD}>
-            <h2 className="font-medium">Минуты по дням</h2>
+            <h2 className="font-medium">Minutes per day</h2>
             <DaysChart days={week.days}/>
           </section>
           <section className={CARD}>
-            <h2 className="font-medium">На что ушло время</h2>
+            <h2 className="font-medium">Time by category</h2>
             <CategoryDonut categories={week.minutes}/>
           </section>
         </>
       )}
       {week.reps.length > 0 && (
         <section className={CARD}>
-          <h2 className="font-medium">Повторения</h2>
+          <h2 className="font-medium">Repetitions</h2>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {week.reps.map(({category, value}) => (
               <li key={category}>

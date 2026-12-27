@@ -20,14 +20,14 @@ export const DaysChart = ({days}: {days: WeekStats["days"]}) => (
             labelStyle={{color: "#a3a3a3"}}
             itemStyle={{color: "#ededed"}}
             labelFormatter={day => formatDay(String(day))}
-            formatter={value => [formatMinutes(Number(value)), "Всего"]}
+            formatter={value => [formatMinutes(Number(value)), "Total"]}
           />
           <Bar dataKey="minutes" fill="#338ced" maxBarSize={24} radius={[4, 4, 0, 0]}/>
         </BarChart>
       </ResponsiveContainer>
     </div>
     <table className="sr-only">
-      <caption>Минуты по дням</caption>
+      <caption>Minutes per day</caption>
       <tbody>
         {days.map(({date, minutes}) => (
           <tr key={date}>

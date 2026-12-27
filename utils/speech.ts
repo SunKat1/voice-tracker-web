@@ -41,12 +41,12 @@ export const readTranscript = (event: SpeechResultEvent) =>
   Array.from(event.results, result => result[0].transcript).join("").trim()
 
 const ERRORS: Record<string, string> = {
-  "not-allowed": "Нет доступа к микрофону. Разреши его в настройках браузера",
-  "service-not-allowed": "Браузер запретил распознавание речи. Введи фразу текстом",
-  "audio-capture": "Микрофон не найден. Проверь, что он подключён",
-  "no-speech": "Ничего не слышно. Попробуй ещё раз",
-  "network": "Сервис распознавания речи недоступен. Проверь интернет или введи фразу текстом",
+  "not-allowed": "No access to the microphone. Allow it in your browser settings",
+  "service-not-allowed": "The browser blocked speech recognition. Type the phrase instead",
+  "audio-capture": "Microphone not found. Check that it is connected",
+  "no-speech": "No speech detected. Try again",
+  "network": "Speech recognition is unavailable. Check your connection or type the phrase",
 }
 
 export const readSpeechError = (code: string) =>
-  ERRORS[code] ?? "Не получилось распознать речь. Попробуй ещё раз"
+  ERRORS[code] ?? "Could not recognize speech. Try again"

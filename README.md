@@ -2,7 +2,7 @@
 
 A life tracker you talk to. Say or type what you did, and an LLM turns the phrase into entries grouped by day.
 
-This repository is the frontend. The API, the prompts and the model evaluation live in [voice-tracker](https://github.com/SunKat1/voice-tracker). The interface is in Russian.
+This repository is the frontend. The API, the prompts and the model evaluation live in [voice-tracker](https://github.com/SunKat1/voice-tracker). The interface is in English. Phrases can be in Russian or English, voice input recognizes Russian.
 
 | Entries | Day summary |
 |---|---|

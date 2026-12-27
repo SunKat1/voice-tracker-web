@@ -39,7 +39,7 @@ export default function Home() {
     parsePhrase(userVoiceInput)
         .then(data => {
           if (data.length === 0) {
-            setError("Не нашёл в этой фразе дел с числом. Например: читал 20 минут")
+            setError("No activities with a number found. Try something like: read for 20 minutes")
             return
           }
           setEntries(prev => [...data, ...prev])
@@ -63,13 +63,13 @@ export default function Home() {
         <main className="w-full max-w-2xl mx-auto p-6 space-y-6">
             <div className="flex items-baseline justify-between gap-4">
                 <h1 className="text-2xl font-bold">VOICE TRACKER</h1>
-                <Link href="/week" className="text-blue-500 hover:underline">Рекап за неделю →</Link>
+                <Link href="/week" className="text-blue-500 hover:underline">Weekly recap →</Link>
             </div>
 
             {error && <ErrorMessage text={error}/>}
 
             <section className="space-y-2">
-                <h2 className="text-sm uppercase tracking-wide text-neutral-400">Фраза</h2>
+                <h2 className="text-sm uppercase tracking-wide text-neutral-400">Phrase</h2>
                 <form
                     className="flex flex-wrap gap-2"
                     onSubmit={e => {
@@ -82,7 +82,7 @@ export default function Home() {
                         type="text"
                         name="voiceInput"
                         maxLength={300}
-                        placeholder="Например: 20 отжиманий и 3 часа Python"
+                        placeholder="For example: 20 pushups and 3 hours of Python"
                         value={userVoiceInput}
                         readOnly={isListening || isParsing}
                         onChange={e => setUserVoiceInput(e.target.value)}
@@ -100,14 +100,14 @@ export default function Home() {
                         type="submit"
                         disabled={isListening || isParsing || !userVoiceInput.trim()}
                     >
-                        {isParsing ? "Разбираю..." : "Submit"}
+                        {isParsing ? "Parsing..." : "Submit"}
                     </button>
                 </form>
                 <MicHint/>
             </section>
 
             <section className="space-y-2">
-                <h2 className="text-sm uppercase tracking-wide text-neutral-400">Ручная запись</h2>
+                <h2 className="text-sm uppercase tracking-wide text-neutral-400">Manual entry</h2>
                 <form
                     className="flex flex-wrap gap-2"
                     onSubmit={e => {
@@ -119,7 +119,7 @@ export default function Home() {
                         className="flex-1 min-w-40 rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
                         type="text"
                         name="category"
-                        placeholder="Категория"
+                        placeholder="Category"
                         value={formFieldValues.category}
                         onChange={e => setFormFieldValues({...formFieldValues, category: e.target.value})}
                     />
@@ -148,7 +148,7 @@ export default function Home() {
             </section>
 
             <section className="space-y-2">
-                <h2 className="text-sm uppercase tracking-wide text-neutral-400">Записи</h2>
+                <h2 className="text-sm uppercase tracking-wide text-neutral-400">Entries</h2>
                 {groupByDay(entries).map(([day, dayEntries]) => (
                     <div key={day} className="space-y-2 pt-2">
                         <h3>

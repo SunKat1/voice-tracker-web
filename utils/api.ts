@@ -29,13 +29,13 @@ export type WeekStats = {
 
 const readError = async (res: Response) => {
   if (res.status === 503) {
-    return "Модель сейчас перегружена. Подожди немного и попробуй ещё раз"
+    return "The model is overloaded. Wait a moment and try again"
   }
   if (res.status === 502) {
-    return "Модель не ответила. Попробуй ещё раз"
+    return "The model did not respond. Try again"
   }
   const body = await res.json().catch(() => null)
-  return body?.detail ? readServerError(body.detail) : `Ошибка сервера (${res.status})`
+  return body?.detail ? readServerError(body.detail) : `Server error (${res.status})`
 }
 
 const send = async (path: string, options?: RequestInit) => {
@@ -46,7 +46,7 @@ const send = async (path: string, options?: RequestInit) => {
     if (options?.signal?.aborted) {
       throw err
     }
-    throw Error("Сервер недоступен. Проверь, что он запущен, и попробуй ещё раз")
+    throw Error("The server is unavailable. Check that it is running and try again")
   }
   if (!res.ok) {
     throw Error(await readError(res))
@@ -86,7 +86,7 @@ export async function* streamSummary(date: string, signal: AbortSignal) {
   const decoder = new TextDecoder()
   while (true) {
     const {done, value} = await reader.read().catch(err => {
-      throw signal.aborted ? err : Error("Ответ оборвался на середине. Попробуй ещё раз")
+      throw signal.aborted ? err : Error("The response was interrupted. Try again")
     })
     if (done) {
       return

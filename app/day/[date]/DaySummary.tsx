@@ -42,15 +42,15 @@ export const DaySummary = ({date}: {date: string}) => {
     }
   }
 
-  const startLabel = error ? "Повторить" : text ? "Написать заново" : "Сводка дня"
+  const startLabel = error ? "Try again" : text ? "Rewrite" : "Summarize the day"
 
   return (
     <section className="space-y-3">
       {text && <p className="leading-relaxed whitespace-pre-wrap">{text}</p>}
-      {isStreaming && !text && <p className="text-neutral-400">Модель думает...</p>}
+      {isStreaming && !text && <p className="text-neutral-400">Thinking...</p>}
       {error && <ErrorMessage text={error}/>}
       {isStreaming
-        ? <button type="button" className="rounded border border-neutral-700 px-4 py-2 hover:bg-neutral-800" onClick={stop}>Стоп</button>
+        ? <button type="button" className="rounded border border-neutral-700 px-4 py-2 hover:bg-neutral-800" onClick={stop}>Stop</button>
         : <button type="button" className="rounded bg-blue-600 px-4 py-2 hover:bg-blue-500" onClick={start}>{startLabel}</button>
       }
     </section>

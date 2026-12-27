@@ -59,7 +59,7 @@ export const MicButton = ({text, isListening, disabled, onText, onError, onListe
           : "border-neutral-700 hover:bg-neutral-800"
       }`}
     >
-      {isListening ? "Стоп" : "🎤 Говорить"}
+      {isListening ? "Stop" : "🎤 Speak"}
     </button>
   )
 }
@@ -68,5 +68,5 @@ export const MicHint = () => {
   const isSupported = useSyncExternalStore(subscribe, isSpeechSupported, () => true)
   return isSupported
     ? null
-    : <p className="text-sm text-neutral-400">Голосовой ввод работает в Chrome, Edge и Safari</p>
+    : <p className="text-sm text-neutral-400">Voice input works in Chrome, Edge and Safari</p>
 }

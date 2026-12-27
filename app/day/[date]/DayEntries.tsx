@@ -28,10 +28,10 @@ export const DayEntries = ({date}: {date: string}) => {
     return <ErrorMessage text={error}/>
   }
   if (!entries) {
-    return <p className="text-neutral-400">Загрузка...</p>
+    return <p className="text-neutral-400">Loading...</p>
   }
   if (entries.length === 0) {
-    return <p className="text-neutral-400">В этот день записей нет</p>
+    return <p className="text-neutral-400">No entries for this day</p>
   }
   return (
     <>

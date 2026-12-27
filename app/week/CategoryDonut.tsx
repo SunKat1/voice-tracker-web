@@ -19,7 +19,7 @@ const toSlices = (categories: CategoryTotal[]): Slice[] => {
     return slices
   }
   const value = rest.reduce((sum, item) => sum + item.value, 0)
-  return [...slices, {category: "остальное", value, color: OTHER_COLOR}]
+  return [...slices, {category: "other", value, color: OTHER_COLOR}]
 }
 
 // Идёт от 0 до 1, пока диаграмма раскрывается
@@ -79,7 +79,7 @@ export const CategoryDonut = ({categories}: {categories: CategoryTotal[]}) => {
           {formatMinutes(center?.value ?? total)}
         </text>
         <text textAnchor="middle" y={16} fill="#a3a3a3" fontSize={11}>
-          {center ? `${Math.round(center.value / total * 100)}%` : "всего"}
+          {center ? `${Math.round(center.value / total * 100)}%` : "total"}
         </text>
       </svg>
       <ul className="flex-1 min-w-60 space-y-1">
