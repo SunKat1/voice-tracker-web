@@ -8,14 +8,17 @@ This repository is the frontend. The API, the prompts and the model evaluation l
 |---|---|
 | ![List of entries grouped by day](docs/home.png) | ![Day page with a summary written by the model](docs/day.png) |
 
+![Weekly recap with minutes per day and by category](docs/week.png)
+
 ## Features
 
 - **Voice input** with the Web Speech API: words appear while you speak, and you can fix them before sending.
 - **Day pages** at `/day/2026-12-27` in the user's time zone.
 - **Streaming summary** that appears word by word, with a stop button based on `AbortController`.
+- **Weekly recap** with a Recharts bar chart and an animated D3 donut chart.
 - **Clear states** for loading, empty days, wrong dates, an unavailable server and an overloaded model.
 
-**Stack:** Next.js, React, TypeScript, Tailwind CSS.
+**Stack:** Next.js, React, TypeScript, Tailwind CSS, Recharts, D3.
 
 ## Quick start
 

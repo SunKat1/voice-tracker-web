@@ -16,6 +16,17 @@ export type Entry = {
 
 export type NewEntry = Omit<Entry, "id" | "created_at">
 
+export type CategoryTotal = {
+  category: string,
+  value: number,
+}
+
+export type WeekStats = {
+  days: {date: string, minutes: number}[],
+  minutes: CategoryTotal[],
+  reps: CategoryTotal[],
+}
+
 const readError = async (res: Response) => {
   if (res.status === 503) {
     return "Модель сейчас перегружена. Подожди немного и попробуй ещё раз"
@@ -56,10 +67,12 @@ const post = <T>(path: string, body: unknown) =>
 export const getEntries = (signal?: AbortSignal) =>
   request<Entry[]>("/entries", {signal})
 
-const dayQuery = (date: string) => {
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-  return new URLSearchParams({date, tz})
-}
+const getTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+
+const dayQuery = (date: string) => new URLSearchParams({date, tz: getTimeZone()})
+
+export const getWeek = (signal?: AbortSignal) =>
+  request<WeekStats>(`/week?${new URLSearchParams({tz: getTimeZone()})}`, {signal})
 
 export const getDayEntries = (date: string, signal?: AbortSignal) =>
   request<Entry[]>(`/entries?${dayQuery(date)}`, {signal})

@@ -61,7 +61,10 @@ export default function Home() {
 
     return (
         <main className="w-full max-w-2xl mx-auto p-6 space-y-6">
-            <h1 className="text-2xl font-bold">VOICE TRACKER</h1>
+            <div className="flex items-baseline justify-between gap-4">
+                <h1 className="text-2xl font-bold">VOICE TRACKER</h1>
+                <Link href="/week" className="text-blue-500 hover:underline">Рекап за неделю →</Link>
+            </div>
 
             {error && <ErrorMessage text={error}/>}
 

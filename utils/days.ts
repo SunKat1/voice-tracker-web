@@ -17,6 +17,9 @@ export const isValidDay = (day: string) =>
 export const formatDay = (day: string) =>
   parseDay(day).toLocaleDateString("ru-RU", {day: "numeric", month: "long", year: "numeric"})
 
+export const formatWeekday = (day: string) =>
+  parseDay(day).toLocaleDateString("ru-RU", {weekday: "short", day: "numeric"})
+
 export const groupByDay = (entries: Entry[]) => {
   const days = new Map<string, Entry[]>()
   for (const entry of entries) {
