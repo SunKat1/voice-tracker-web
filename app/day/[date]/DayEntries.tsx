@@ -3,6 +3,7 @@ import {useEffect, useState} from "react";
 import {EntryList} from "@/components/EntryList";
 import {ErrorMessage} from "@/components/ErrorMessage";
 import {getDayEntries, type Entry} from "@/utils/api";
+import {DaySummary} from "./DaySummary";
 
 export const DayEntries = ({date}: {date: string}) => {
   const [entries, setEntries] = useState<Entry[] | null>(null)
@@ -32,5 +33,10 @@ export const DayEntries = ({date}: {date: string}) => {
   if (entries.length === 0) {
     return <p className="text-neutral-400">В этот день записей нет</p>
   }
-  return <EntryList entries={entries}/>
+  return (
+    <>
+      <DaySummary date={date}/>
+      <EntryList entries={entries}/>
+    </>
+  )
 }

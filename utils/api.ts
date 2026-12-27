@@ -16,7 +16,18 @@ export type Entry = {
 
 export type NewEntry = Omit<Entry, "id" | "created_at">
 
-const request = async <T>(path: string, options?: RequestInit): Promise<T> => {
+const readError = async (res: Response) => {
+  if (res.status === 503) {
+    return "Модель сейчас перегружена. Подожди немного и попробуй ещё раз"
+  }
+  if (res.status === 502) {
+    return "Модель не ответила. Попробуй ещё раз"
+  }
+  const body = await res.json().catch(() => null)
+  return body?.detail ? readServerError(body.detail) : `Ошибка сервера (${res.status})`
+}
+
+const send = async (path: string, options?: RequestInit) => {
   let res: Response
   try {
     res = await fetch(`${API_URL}${path}`, options)
@@ -26,13 +37,14 @@ const request = async <T>(path: string, options?: RequestInit): Promise<T> => {
     }
     throw Error("Сервер недоступен. Проверь, что он запущен, и попробуй ещё раз")
   }
-
-  if (res.ok) {
-    return res.json()
+  if (!res.ok) {
+    throw Error(await readError(res))
   }
-  const body = await res.json().catch(() => null)
-  throw Error(body?.detail ? readServerError(body.detail) : `Ошибка сервера (${res.status})`)
+  return res
 }
+
+const request = async <T>(path: string, options?: RequestInit): Promise<T> =>
+  (await send(path, options)).json()
 
 const post = <T>(path: string, body: unknown) =>
   request<T>(path, {
@@ -44,9 +56,30 @@ const post = <T>(path: string, body: unknown) =>
 export const getEntries = (signal?: AbortSignal) =>
   request<Entry[]>("/entries", {signal})
 
-export const getDayEntries = (date: string, signal?: AbortSignal) => {
+const dayQuery = (date: string) => {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-  return request<Entry[]>(`/entries?${new URLSearchParams({date, tz})}`, {signal})
+  return new URLSearchParams({date, tz})
+}
+
+export const getDayEntries = (date: string, signal?: AbortSignal) =>
+  request<Entry[]>(`/entries?${dayQuery(date)}`, {signal})
+
+export async function* streamSummary(date: string, signal: AbortSignal) {
+  const res = await send(`/summary?${dayQuery(date)}`, {signal})
+  if (!res.body) {
+    return
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  while (true) {
+    const {done, value} = await reader.read().catch(err => {
+      throw signal.aborted ? err : Error("Ответ оборвался на середине. Попробуй ещё раз")
+    })
+    if (done) {
+      return
+    }
+    yield decoder.decode(value, {stream: true})
+  }
 }
 
 export const createEntry = (entry: NewEntry) =>
