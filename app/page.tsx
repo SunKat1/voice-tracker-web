@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useEffect, useState} from 'react'
 import {EntryList} from "@/components/EntryList";
 import {ErrorMessage} from "@/components/ErrorMessage";
+import {MicButton, MicHint} from "@/components/MicButton";
 import {createEntry, getEntries, parsePhrase, UNITS, type Entry, type NewEntry, type Unit} from "@/utils/api";
 import {formatDay, groupByDay} from "@/utils/days";
 
@@ -17,6 +18,8 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [formFieldValues, setFormFieldValues] = useState<NewEntry>(EMPTY_FORM)
   const [userVoiceInput, setUserVoiceInput] = useState<string>("")
+  const [isListening, setIsListening] = useState(false)
+  const [isParsing, setIsParsing] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -32,12 +35,18 @@ export default function Home() {
 
   const onVoiceSubmit = () => {
     setError(null)
+    setIsParsing(true)
     parsePhrase(userVoiceInput)
         .then(data => {
+          if (data.length === 0) {
+            setError("Не нашёл в этой фразе дел с числом. Например: читал 20 минут")
+            return
+          }
           setEntries(prev => [...data, ...prev])
           setUserVoiceInput("")
         })
         .catch((err: Error) => setError(err.message))
+        .finally(() => setIsParsing(false))
   }
 
   const onSubmit = () => {
@@ -59,27 +68,38 @@ export default function Home() {
             <section className="space-y-2">
                 <h2 className="text-sm uppercase tracking-wide text-neutral-400">Фраза</h2>
                 <form
-                    className="flex gap-2"
+                    className="flex flex-wrap gap-2"
                     onSubmit={e => {
                         e.preventDefault()
                         onVoiceSubmit()
                     }}
                 >
                     <input
-                        className="flex-1 rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
+                        className="flex-1 min-w-60 rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
                         type="text"
                         name="voiceInput"
                         placeholder="Например: 20 отжиманий и 3 часа Python"
                         value={userVoiceInput}
+                        readOnly={isListening || isParsing}
                         onChange={e => setUserVoiceInput(e.target.value)}
                     />
+                    <MicButton
+                        text={userVoiceInput}
+                        isListening={isListening}
+                        disabled={isParsing}
+                        onText={setUserVoiceInput}
+                        onError={setError}
+                        onListeningChange={setIsListening}
+                    />
                     <button
-                        className="rounded bg-blue-600 px-4 py-2 hover:bg-blue-500"
+                        className="rounded bg-blue-600 px-4 py-2 hover:bg-blue-500 disabled:opacity-50"
                         type="submit"
+                        disabled={isListening || isParsing || !userVoiceInput.trim()}
                     >
-                        Submit
+                        {isParsing ? "Разбираю..." : "Submit"}
                     </button>
                 </form>
+                <MicHint/>
             </section>
 
             <section className="space-y-2">
