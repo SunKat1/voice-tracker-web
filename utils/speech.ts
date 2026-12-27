@@ -26,13 +26,13 @@ const getRecognizerClass = () => {
 
 export const isSpeechSupported = () => Boolean(getRecognizerClass())
 
-export const createRecognizer = () => {
+export const createRecognizer = (lang: string) => {
   const Recognizer = getRecognizerClass()
   if (!Recognizer) {
     return null
   }
   const recognizer = new Recognizer()
-  recognizer.lang = "ru-RU"
+  recognizer.lang = lang
   recognizer.interimResults = true
   return recognizer
 }

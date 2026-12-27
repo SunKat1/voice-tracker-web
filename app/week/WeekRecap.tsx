@@ -32,7 +32,7 @@ export const WeekRecap = () => {
   if (!week) {
     return <p className="text-neutral-400">Loading...</p>
   }
-  if (week.minutes.length === 0 && week.reps.length === 0) {
+  if (week.minutes.length === 0 && week.other.length === 0) {
     return <p className="text-neutral-400">No entries this week</p>
   }
 
@@ -50,13 +50,13 @@ export const WeekRecap = () => {
           </section>
         </>
       )}
-      {week.reps.length > 0 && (
+      {week.other.length > 0 && (
         <section className={CARD}>
-          <h2 className="font-medium">Repetitions</h2>
+          <h2 className="font-medium">Other totals</h2>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {week.reps.map(({category, value}) => (
-              <li key={category}>
-                <span className="text-neutral-400">{category}</span> <span className="font-medium">{value}</span>
+            {week.other.map(({category, value, unit}) => (
+              <li key={`${category} ${unit}`}>
+                <span className="text-neutral-400">{category}</span> <span className="font-medium">{value} {unit}</span>
               </li>
             ))}
           </ul>

@@ -2,7 +2,7 @@
 
 A life tracker you talk to. Say or type what you did, and an LLM turns the phrase into entries grouped by day.
 
-This repository is the frontend. The API, the prompts and the model evaluation live in [voice-tracker](https://github.com/SunKat1/voice-tracker). The interface is in English. Phrases can be in Russian or English, voice input recognizes Russian.
+This repository is the frontend. The API, the prompts and the model evaluation live in [voice-tracker](https://github.com/SunKat1/voice-tracker). The interface is in English. Phrases and voice input work in English and Russian.
 
 | Entries | Day summary |
 |---|---|
@@ -12,7 +12,7 @@ This repository is the frontend. The API, the prompts and the model evaluation l
 
 ## Features
 
-- **Voice input** with the Web Speech API: words appear while you speak, and you can fix them before sending.
+- **Voice input** with the Web Speech API: words appear while you speak, and you can fix them before sending. Switch between English and Russian next to the microphone.
 - **Day pages** at `/day/2026-12-27` in the user's time zone.
 - **Streaming summary** that appears word by word, with a stop button based on `AbortController`.
 - **Weekly recap** with a Recharts bar chart and an animated D3 donut chart.

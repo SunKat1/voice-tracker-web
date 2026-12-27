@@ -39,7 +39,7 @@ export default function Home() {
     parsePhrase(userVoiceInput)
         .then(data => {
           if (data.length === 0) {
-            setError("No activities with a number found. Try something like: read for 20 minutes")
+            setError("No activities with a number and a known unit found. Try something like: read for 20 minutes or ran 5 km")
             return
           }
           setEntries(prev => [...data, ...prev])

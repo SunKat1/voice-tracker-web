@@ -2,7 +2,7 @@ import {readServerError} from "@/utils/readServerError";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
 
-export const UNITS = ["hours", "minutes", "reps"] as const
+export const UNITS = ["hours", "minutes", "reps", "km", "meters", "pages", "liters", "ml", "steps"] as const
 
 export type Unit = typeof UNITS[number]
 
@@ -24,7 +24,7 @@ export type CategoryTotal = {
 export type WeekStats = {
   days: {date: string, minutes: number}[],
   minutes: CategoryTotal[],
-  reps: CategoryTotal[],
+  other: (CategoryTotal & {unit: Unit})[],
 }
 
 const readError = async (res: Response) => {
