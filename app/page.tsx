@@ -1,102 +1,60 @@
 'use client'
-import React, {useEffect, useState} from 'react'
-import {readServerError} from "@/utils/readServerError";
-import {normalizeDate} from "@/utils/normalizeDate";
-// import Image from "next/image";
+import Link from "next/link";
+import {useEffect, useState} from 'react'
+import {EntryList} from "@/components/EntryList";
+import {ErrorMessage} from "@/components/ErrorMessage";
+import {createEntry, getEntries, parsePhrase, UNITS, type Entry, type NewEntry, type Unit} from "@/utils/api";
+import {formatDay, groupByDay} from "@/utils/days";
 
-const UNITS = ["hours", "minutes", "reps"] as const
-
-type Unit = typeof UNITS[number]
-
-const EMPTY_FORM: FormFieldValues = {
+const EMPTY_FORM: NewEntry = {
   category: "",
   value: 0,
   unit: "hours",
 }
 
-type Entry = {
-  id: number,
-  category: string,
-  value: number,
-  unit: Unit,
-  created_at: string,
-}
-
-type FormFieldValues = Omit<Entry, "id" | "created_at">
-
 export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [formFieldValues, setFormFieldValues] = useState<FormFieldValues>(EMPTY_FORM)
+  const [formFieldValues, setFormFieldValues] = useState<NewEntry>(EMPTY_FORM)
   const [userVoiceInput, setUserVoiceInput] = useState<string>("")
 
   useEffect(() => {
-    fetch("http://localhost:8000/entries")
-        .then(response => response.json())
-        .then(data => setEntries(data))
+    const controller = new AbortController()
+    getEntries(controller.signal)
+        .then(setEntries)
+        .catch((err: Error) => {
+          if (!controller.signal.aborted) {
+            setError(err.message)
+          }
+        })
+    return () => controller.abort()
   }, []);
 
   const onVoiceSubmit = () => {
-      setError(null)
-      fetch("http://localhost:8000/ai_entries", {
-          method: "POST",
-          headers: {
-              "Content-Type": "application/json",
-          },
-          body: JSON.stringify({text: userVoiceInput}),
-      })
-          .then(async (res) => {
-              if(res.ok) {
-                  return res.json()
-              }
-              const body = await res.json()
-              throw Error(readServerError(body.detail))
-          })
-          .then((data: Entry[]) => {
-              setEntries(prev => [...data, ...prev])
-              setUserVoiceInput("")
-          })
-          .catch((err: Error) => {
-              setError(err.message)
-              console.error(err)
-          })
+    setError(null)
+    parsePhrase(userVoiceInput)
+        .then(data => {
+          setEntries(prev => [...data, ...prev])
+          setUserVoiceInput("")
+        })
+        .catch((err: Error) => setError(err.message))
   }
 
   const onSubmit = () => {
     setError(null)
-    fetch("http://localhost:8000/entries", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formFieldValues),
-    })
-        .then(async (res) => {
-          if(res.ok) {
-            return res.json()
-          }
-          const body = await res.json()
-          throw Error(readServerError(body.detail))
-        })
-        .then((data: Entry) => {
+    createEntry(formFieldValues)
+        .then(data => {
           setEntries(prev => [data, ...prev])
           setFormFieldValues(EMPTY_FORM)
         })
-        .catch((err: Error) => {
-          setError(err.message)
-          console.error(err)
-        })
+        .catch((err: Error) => setError(err.message))
   }
 
     return (
-        <main className="max-w-2xl mx-auto p-6 space-y-6">
+        <main className="w-full max-w-2xl mx-auto p-6 space-y-6">
             <h1 className="text-2xl font-bold">VOICE TRACKER</h1>
 
-            {error && (
-                <div className="rounded border border-red-500 bg-red-950 text-red-300 px-3 py-2">
-                    {error}
-                </div>
-            )}
+            {error && <ErrorMessage text={error}/>}
 
             <section className="space-y-2">
                 <h2 className="text-sm uppercase tracking-wide text-neutral-400">Фраза</h2>
@@ -167,19 +125,16 @@ export default function Home() {
 
             <section className="space-y-2">
                 <h2 className="text-sm uppercase tracking-wide text-neutral-400">Записи</h2>
-                <ul className="space-y-2">
-                    {entries.map(entry =>
-                            <li
-                                key={entry.id}
-                                className="rounded border border-neutral-800 bg-neutral-900 px-3 py-2 flex justify-between gap-4"
-                            >
-                  <span>
-                    <span className="font-medium">{entry.category}</span>: {entry.value} {entry.unit}
-                  </span>
-                                <span className="text-neutral-400 text-sm">{normalizeDate(entry.created_at)}</span>
-                            </li>
-                    )}
-                </ul>
+                {groupByDay(entries).map(([day, dayEntries]) => (
+                    <div key={day} className="space-y-2 pt-2">
+                        <h3>
+                            <Link href={`/day/${day}`} className="font-medium text-blue-500 hover:underline">
+                                {formatDay(day)}
+                            </Link>
+                        </h3>
+                        <EntryList entries={dayEntries}/>
+                    </div>
+                ))}
             </section>
         </main>
     );
