@@ -78,6 +78,7 @@ export default function Home() {
                         className="flex-1 min-w-60 rounded border border-neutral-700 bg-neutral-900 px-3 py-2"
                         type="text"
                         name="voiceInput"
+                        maxLength={300}
                         placeholder="Например: 20 отжиманий и 3 часа Python"
                         value={userVoiceInput}
                         readOnly={isListening || isParsing}

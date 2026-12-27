@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Voice Tracker: web interface
 
-## Getting Started
+A life tracker you talk to. Say or type what you did, and an LLM turns the phrase into entries grouped by day.
 
-First, run the development server:
+This repository is the frontend. The API, the prompts and the model evaluation live in [voice-tracker](https://github.com/SunKat1/voice-tracker). The interface is in Russian.
+
+| Entries | Day summary |
+|---|---|
+| ![List of entries grouped by day](docs/home.png) | ![Day page with a summary written by the model](docs/day.png) |
+
+## Features
+
+- **Voice input** with the Web Speech API: words appear while you speak, and you can fix them before sending.
+- **Day pages** at `/day/2026-12-27` in the user's time zone.
+- **Streaming summary** that appears word by word, with a stop button based on `AbortController`.
+- **Clear states** for loading, empty days, wrong dates, an unavailable server and an overloaded model.
+
+**Stack:** Next.js, React, TypeScript, Tailwind CSS.
+
+## Quick start
+
+1. Start the [API](https://github.com/SunKat1/voice-tracker#quick-start). It should be running at http://localhost:8000.
+2. Install [Node.js](https://nodejs.org) 20.9 or newer.
+3. Run:
 
 ```bash
+git clone https://github.com/SunKat1/voice-tracker-web.git
+cd voice-tracker-web
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Use port 3000: the API accepts browser requests only from this address by default.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+If the API runs elsewhere, put its address in `.env.local` and restart:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_API_URL=http://localhost:9000
+```
 
-## Learn More
+Voice input works in Chrome, Edge and Safari. In other browsers, type the phrase instead. The browser may send audio to its speech recognition service.
 
-To learn more about Next.js, take a look at the following resources:
+## License
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)
